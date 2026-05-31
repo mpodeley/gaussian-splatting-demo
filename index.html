@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gaussian Splatting — demo</title>
+  <style>
+    html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}
+    #info{position:fixed;left:12px;bottom:12px;color:#fff;opacity:.75;font-size:13px;
+          background:rgba(0,0,0,.4);padding:8px 12px;border-radius:8px;line-height:1.5;z-index:10;pointer-events:none}
+    #info b{opacity:1}
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "@mkkellogg/gaussian-splats-3d": "https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.6/build/gaussian-splats-3d.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="info"><b>Gaussian Splatting</b> — arrastrar: orbitar · scroll: zoom · click derecho: desplazar</div>
+  <script type="module">
+    import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
+
+    const viewer = new GaussianSplats3D.Viewer({
+      // 'Vertical axis: y' (COLMAP) -> arriba es -Y
+      'cameraUp': [0, -1, 0],
+      'initialCameraPosition': [-3.56, -1.23, -11.99],
+      'initialCameraLookAt': [-3.56, 2.85, 1.61],
+      // el .splat no tiene SH de orden alto, color base
+      'sphericalHarmonicsDegree': 0,
+      // CRITICO en GitHub Pages: sin headers COOP/COEP no hay SharedArrayBuffer
+      'sharedMemoryForWorkers': false
+    });
+
+    viewer.addSplatScene('model.splat', {
+      'format': GaussianSplats3D.SceneFormat.Splat,
+      'splatAlphaRemovalThreshold': 5,
+      'showLoadingUI': true,
+      'progressiveLoad': true
+    }).then(() => {
+      viewer.start();
+    }).catch((e) => {
+      document.getElementById('info').innerHTML = 'Error cargando el modelo: ' + e;
+      console.error(e);
+    });
+  </script>
+</body>
+</html>
